@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vite build",
         "flask": "cd forecast_service && venv\\Scripts\\python app.py",
-        "dev": "concurrently \"npm run flask\" \"vite\""
+        "dev": "concurrently \"npm run flask\" \"php artisan app:import-data-kunjungan\" \"vite\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

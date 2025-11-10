@@ -1,2 +1,2 @@
 import './bootstrap';
-import './forecast';
+// import './forecast';
