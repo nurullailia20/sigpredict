@@ -7,7 +7,7 @@ from sklearn.metrics import mean_absolute_percentage_error
 app = Flask(__name__)
 CORS(app)
 
-DATA_CSV = os.path.join(os.path.dirname(__file__), "data_kunjungan.csv")
+DATA_CSV = os.path.join(os.path.dirname(__file__), "data kunjungan 2020-2022.csv")
 
 
 def load_data():
@@ -90,6 +90,11 @@ def forecast():
 
 @app.route("/api/choropleth")
 def choropleth():
+    name_map = {
+        "DI YOGYAKARTA": "DAERAH ISTIMEWA YOGYAKARTA",
+        "KEP. BANGKA BELITUNG": "KEPULAUAN BANGKA BELITUNG",
+        "KEP. RIAU" : "KEPULAUAN RIAU",
+    }
     out = {}
     provs = sorted(DATA_DF["province"].unique())
     for prov in provs:
@@ -100,24 +105,31 @@ def choropleth():
             .fillna(method="ffill")
         )
         if series.dropna().shape[0] < 24:
+            out[prov.upper()] = {"actual_last": 0, "pred_next": 0}
             continue
         train = series.iloc[:-12]
         test = series.iloc[-12:]
         try:
+            seasonal_type = "mul" if (train > 0).all() else "add"
             m = ExponentialSmoothing(
                 train,
                 trend="add",
-                seasonal="mul",
+                seasonal=seasonal_type,
                 seasonal_periods=12,
                 initialization_method="estimated",
             )
+
             fit = m.fit(optimized=True)
             pred = fit.forecast(steps=12)
-            out[prov] = {
+            new_name = name_map.get(prov, prov).upper().strip()
+            out[new_name] = {
                 "actual_last": float(test.values[-1]),
                 "pred_next": float(pred.values[-1]),
             }
-        except Exception:
+        except Exception as e:
+            print(" {prov}: model gagal ({e})")
+            new_name = name_map.get(prov, prov).upper().strip()
+            out[new_name] = {"actual_last": 0, "pred_next": 0}
             continue
     return jsonify(out)
 

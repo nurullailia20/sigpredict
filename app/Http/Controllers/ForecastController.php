@@ -13,8 +13,12 @@ class ForecastController extends Controller
 
     public function index()
     {
-        return view('dashboard.index');
+        return view('forecast.index');
     }
+    // public function pred()
+    // {
+    //     return view('chart.forecast');
+    // }
 
     // API proxy: daftar provinsi
     public function provinces()
@@ -43,4 +47,5 @@ class ForecastController extends Controller
         if ($r->failed()) return response()->json([], 500);
         return $r->json();
     }
+
 }

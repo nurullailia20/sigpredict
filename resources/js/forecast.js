@@ -89,6 +89,57 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    provinceSelect.addEventListener("change", () => {
+        const selected = provinceSelect.value?.toUpperCase().trim();
+        if (!selected) {
+            Object.values(provinceLayers).forEach((l) =>
+                geojsonLayer.resetStyle(l)
+            );
+            return;
+        }
+        highlightProvince(selected);
+        // map.fitBounds(provinceLayers[selected].getBounds());
+    });
+
+    provinceSelect.addEventListener("mouseover", () => {
+        provinceSelect.addEventListener("mousemove", (e) => {
+            const hovered = e.target.value?.toUpperCase().trim();
+            if (provinceLayers[hovered]) highlightProvince(hovered);
+        });
+    });
+
+    function highlightProvince(name) {
+        // Redupkan semua provinsi lain
+        Object.entries(provinceLayers).forEach(([prov, layer]) => {
+            geojsonLayer.resetStyle(layer);
+
+            if (prov !== name) {
+                layer.setStyle({
+                    fillOpacity: 0.1,
+                    opacity: 0.2,
+                    weight: 0.5
+                });
+            }
+        });
+
+        // Sorot provinsi yang dipilih
+        const selectedLayer = provinceLayers[name];
+        if (selectedLayer) {
+            selectedLayer.setStyle({
+                weight: 4,
+                color: "#000",
+                fillOpacity: 1,
+                opacity: 1
+            });
+
+            selectedLayer.bringToFront();
+
+            // ✅ Pusatkan peta ke provinsi & buka popup data
+            // map.fitBounds(selectedLayer.getBounds());
+            selectedLayer.openPopup();
+        }
+    }
+
     function computeBreaks(values) {
         if (!values || !values.length) return [];
         const arr = values.slice().sort((a, b) => a - b);
@@ -142,6 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    let provinceLayers = {};
     async function drawChoropleth(mode = "pred_next", opacity = 0.8) {
         try {
             const r = await fetch("/api/choropleth");
@@ -176,6 +228,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             function onEachFeature(feature, layer) {
                 const name = feature.properties.PROVINSI.toUpperCase().trim();
+                provinceLayers[name] = layer;
                 const info = dat[name];
                 const val = info
                     ? mode === "pred_next"

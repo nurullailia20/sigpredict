@@ -13,12 +13,25 @@
 
     <!-- Styles / Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .leaflet-interactive {
+            transition: fill-opacity 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease;
+        }
+
+        #map {
+            height: 500px;
+        }
+
+        #chart-container {
+            height: 500px;
+            display: none;
+        }
+    </style>
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 
 <body class="bg-gray-100 text-gray-800 font-sans antialiased">
@@ -35,22 +48,20 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <nav class="hidden md:flex gap-4">
-                    <a href="#" class="text-white text-sm hover:underline">Prediksi</a>
+            <div class="flex items-center gap-6">
+                <nav class="hidden md:flex gap-6">
+                    <a href="/" class="text-white text-sm hover:underline">Dashboard</a>
+                    <a href="{{ route('perbandingan.prediksi') }}" class="text-white text-sm hover:underline">Prediksi</a>
                     <a href="#" class="text-white text-sm hover:underline">Statistik</a>
-                    <a href="#" class="text-white text-sm hover:underline">Metadata</a>
                 </nav>
-                <div class="bg-white text-blue-800 rounded px-3 py-1 text-sm">ID</div>
             </div>
         </div>
     </header>
 
     {{-- Content --}}
-    <main class="container mx-auto py-6 px-4">
+    <main class="mx-auto py-6 px-4">
         @yield('content')
     </main>
-    </div>
 </body>
 
 </html>
